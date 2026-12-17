@@ -1,26 +1,112 @@
-@import "tailwindcss";
+/*
+ * Global styles for the whole site (imported once in app/layout.tsx).
+ *
+ * Built on Tailwind CSS v4:
+ *  - @theme defines design tokens. Each --color-xyz becomes usable as Tailwind
+ *    classes like bg-xyz, text-xyz, border-xyz.
+ *  - @layer base styles plain HTML elements (body, headings, focus ring…).
+ *  - @layer components defines reusable classes (.btn, .shell, .eyebrow…) used in the JSX.
+ */
+@import 'tailwindcss';
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------- Colour palette (warm earthy tones) ---------- */
+@theme {
+  --color-paper: #f5eee2;     /* main page background (warm off-white) */
+  --color-card: #fbf7f0;      /* card / panel background, slightly lighter than paper */
+  --color-sand: #ece3d3;      /* alternate section background, image placeholders */
+  --color-line: #e2d8c6;      /* borders and dividers */
+  --color-ink: #24271f;       /* main text colour */
+  --color-muted: #5f5a4e;     /* secondary text */
+  --color-night: #1f231c;     /* dark sections (top bar, facts strip, contact, footer) */
+  --color-night-2: #2b3027;   /* hover shade for dark buttons */
+  --color-clay: #b4532f;      /* brand accent: primary buttons, highlights */
+  --color-clay-ink: #9a4426;  /* darker clay for accent text (better contrast on light backgrounds) */
+  --color-clay-soft: #e3895f; /* lighter clay for accent text on dark backgrounds */
+  --color-ochre: #d8a23e;     /* yellow accent: big numbers, "24 plots" badge */
+  --color-sage: #dfe6cf;      /* soft green card background */
+  --color-leaf: #93ad7c;      /* green accent */
 }
 
+/* Fonts come from next/font in layout.tsx */
+/* `inline` makes Tailwind use the var() reference directly, since the font variables are set at runtime on <html>. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-dm-sans), 'DM Sans', system-ui, sans-serif; /* body text  → class `font-sans` */
+  --font-display: var(--font-fraunces), Georgia, serif;               /* headings   → class `font-display` */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ---------- Base element styles ---------- */
+@layer base {
+  /* Smooth scrolling for #anchor links; the padding stops the sticky header covering the section title. */
+  html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+  /* overflow-x: clip stops sideways scrolling on narrow phones without breaking the sticky header. */
+  body { @apply bg-paper font-sans text-ink; font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  /* All headings use the serif display font with tight spacing. */
+  h1, h2, h3 { @apply font-display; font-weight: 400; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+  /* clamp(min, preferred, max): font size scales with the viewport width between the min and max. */
+  h1 { font-size: clamp(2.9rem, 6.4vw, 5.4rem); letter-spacing: -0.035em; }
+  h2 { font-size: clamp(2.1rem, 4.2vw, 3.4rem); }
+  h3 { font-size: 1.55rem; }
+  /* The italic clay-coloured word in headings, e.g. "Plots selling <em>now</em>". */
+  h1 em, h2 em { font-style: italic; color: var(--color-clay-ink); font-weight: 400; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  /* Visible focus ring for keyboard users only (not shown on mouse click). */
+  :focus-visible { outline: 2px solid var(--color-clay); outline-offset: 3px; }
+  ::selection { background: #f0d2c2; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------- Reusable component classes ---------- */
+@layer components {
+  /* Centred content container: max 1200px wide with 20px side gutters (32px from 640px up, see media query below). */
+  .shell { width: min(100% - 40px, 1200px); margin-inline: auto; }
+  /* Standard vertical padding for page sections, scaling with screen width. */
+  .section { padding-block: clamp(64px, 8vw, 112px); }
+  /* "Skip to content" link: hidden above the screen until focused with the Tab key. */
+  .skip-link { @apply fixed top-2 left-2 z-50 -translate-y-24 rounded bg-paper p-3 focus:translate-y-0; }
+
+  /* Small uppercase label above section headings, with a short line drawn before it. */
+  .eyebrow { @apply inline-flex items-center gap-3 text-[.72rem] font-semibold uppercase; letter-spacing: 0.18em; color: var(--color-clay-ink); }
+  .eyebrow::before { content: ''; width: 28px; height: 1px; background: currentColor; }
+
+  /* Buttons: `.btn` is the shared pill shape; combine with one colour variant below. */
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[.9rem] font-semibold whitespace-nowrap transition-colors; }
+  .btn-clay { @apply bg-clay text-white hover:bg-clay-ink; }               /* primary (brand colour) */
+  .btn-dark { @apply bg-ink text-paper hover:bg-night-2; }                 /* dark filled */
+  .btn-outline { @apply border border-ink/25 hover:bg-card; }              /* outline, for light backgrounds */
+  .btn-outline-light { @apply border border-paper/30 text-paper hover:bg-paper/10; } /* outline, for dark backgrounds */
+
+  /* Arch-shaped image frame (fully rounded top, slightly rounded bottom) used for hero and plot photos. */
+  .arch { overflow: hidden; border-radius: 999px 999px 22px 22px; background: var(--color-sand); }
+
+
+
+  /* Amenities bento */
+  /* Photo tile in a "bento" grid: image fills the tile and zooms slightly on hover; caption floats bottom-left. */
+  .bento-photo { position: relative; overflow: hidden; border-radius: 22px; background: var(--color-sand); min-height: 300px; }
+  .bento-photo img { position: absolute; inset: 0; transition: transform .6s; }
+  .bento-photo:hover img { transform: scale(1.04); }
+  .bento-caption { position: absolute; left: 14px; right: 14px; bottom: 14px; width: fit-content; max-width: calc(100% - 28px); border-radius: 14px; background: var(--color-card); padding: 10px 14px; }
+
+
+  /* Form fields (VisitForm): `.field` is the <label> wrapper; its small uppercase text is the label. */
+  .field { @apply grid gap-1 text-[.68rem] font-semibold uppercase text-muted; letter-spacing: 0.14em; }
+  /* Reset the label's uppercase styling for the controls inside it. */
+  .field textarea { @apply w-full rounded-xl border border-line bg-paper px-3.5 py-2.5 text-[.95rem] font-normal tracking-normal text-ink normal-case; }
+  .field :is(input, select) { @apply h-11 w-full rounded-xl border border-line bg-paper px-3.5 text-[.95rem] font-normal tracking-normal text-ink normal-case; }
+  /* Thicker red border on fields that failed validation. */
+  .field [aria-invalid='true'] { border-color: #9b2f1c; border-width: 2px; }
+
+  /* Footer column headings and links. */
+  .footer-title { @apply text-[.7rem] font-semibold uppercase text-paper; letter-spacing: 0.18em; }
+  .footer-link { @apply inline-flex min-h-9 items-center hover:text-paper; }
+}
+
+/* Wider side gutters on tablets and up. */
+@media (min-width: 640px) {
+  .shell { width: min(100% - 64px, 1200px); }
+}
+
+/* Respect the OS "reduce motion" setting: switch off smooth scrolling, animations and transitions. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
